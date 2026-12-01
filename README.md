@@ -108,17 +108,31 @@ Auto-generated after signature.
 
 ### Setup
 
+Requirements: Node.js 20 LTS and npm.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Create `.env.local`:
+### Supabase setup
 
+1. Create a Supabase project.
+2. Copy `.env.local.example` to `.env.local` and set the project URL and anon key from **Project Settings → API**.
+3. Apply `supabase/migrations/20261029000000_initial_schema.sql` in the Supabase SQL Editor (or with the Supabase CLI).
+4. In **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` as an allowed redirect URL. Add your deployed callback URL before deploying.
+
+The migration creates the clients and quotes tables, tenant ownership constraints, indexes, and row-level security policies. Do not disable RLS.
+
+Run the app and checks:
+
+```bash
+npm run dev
+npm run lint
+npm run build
 ```
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-```
+
+`.env.local.example` lists the required environment variables.
 
 ---
 

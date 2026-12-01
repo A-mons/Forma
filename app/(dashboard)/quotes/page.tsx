@@ -5,11 +5,15 @@ import type { QuoteWithClient, QuoteStatus } from '@/types'
 export default async function QuotesPage() {
   const supabase = createClient()
 
-  const { data: quotes } = await supabase
+  const { data: quotes, error } = await supabase
     .from('quotes')
     .select('*, client:clients(id, name, company)')
     .order('created_at', { ascending: false })
     .returns<QuoteWithClient[]>()
+
+  if (error) {
+    throw new Error(`Failed to load quotes: ${error.message}`)
+  }
 
   const list = quotes ?? []
 

@@ -1,28 +1,25 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { getSupabaseConfig } from './config'
 
 export function createClient() {
-  // Use server-side cookies to keep auth state in sync during SSR
   const cookieStore = cookies()
+  const { url, anonKey } = getSupabaseConfig()
 
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  return createServerClient(url, anonKey, {
     cookies: {
-        getAll() {
+      getAll() {
         return cookieStore.getAll()
-        },
-        setAll(cookiesToSet) {
+      },
+      setAll(cookiesToSet) {
         try {
-            cookiesToSet.forEach(({ name, value, options }) =>
+          cookiesToSet.forEach(({ name, value, options }) =>
             cookieStore.set(name, value, options)
-            )
+          )
         } catch {
-            // Prevent render failure when cookie writes are unavailable in this environment
+          // Server components cannot write cookies; middleware handles session refresh.
         }
-        },
+      },
     },
-    }
-    )
+  })
 }

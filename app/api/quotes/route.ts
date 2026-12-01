@@ -4,7 +4,7 @@ import { z }             from 'zod'
 import type { QuoteWithClient } from '@/types'
 
 const createQuoteSchema = z.object({
-  title:     z.string().min(1, 'Title is required').max(200),
+  title:     z.string().trim().min(1, 'Title is required').max(200),
   client_id: z.string().uuid('Invalid client'),
 })
 
@@ -61,12 +61,16 @@ export async function POST(request: Request) {
 
   // Verify the client belongs to this user before creating the quote.
   // RLS would catch this at DB level too, but we check explicitly
-  const { data: clientCheck } = await supabase
+  const { data: clientCheck, error: clientCheckError } = await supabase
     .from('clients')
     .select('id')
     .eq('id', client_id)
     .eq('org_id', user.id)
     .single()
+
+  if (clientCheckError && clientCheckError.code !== 'PGRST116') {
+    return NextResponse.json({ error: 'Unable to verify client ownership' }, { status: 500 })
+  }
 
   if (!clientCheck) {
     return NextResponse.json(

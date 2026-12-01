@@ -6,11 +6,15 @@ export default async function ClientsPage() {
   const supabase = createClient()
 
   // Fetch clients for the current organization, ordered by creation date
-  const { data: clients } = await supabase
+  const { data: clients, error } = await supabase
     .from('clients')
     .select('*')
     .order('created_at', { ascending: false })
     .returns<Client[]>()
+
+  if (error) {
+    throw new Error(`Failed to load clients: ${error.message}`)
+  }
 
   return (
     <div>

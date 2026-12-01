@@ -12,12 +12,16 @@ export default async function NewQuotePage() {
   if (!user) redirect('/login')
 
   // Fetch this user's clients to populate the select
-  const { data: clients } = await supabase
+  const { data: clients, error } = await supabase
     .from('clients')
     .select('id, name, company')
     .eq('org_id', user.id)
     .order('name', { ascending: true })
     .returns<Pick<Client, 'id' | 'name' | 'company'>[]>()
+
+  if (error) {
+    throw new Error(`Failed to load clients: ${error.message}`)
+  }
 
   const list = clients ?? []
 

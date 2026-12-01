@@ -4,9 +4,9 @@ import { z } from 'zod'
 
 // Input schema for client creation requests
 const createClientSchema = z.object({
-  name:    z.string().min(1, 'Name is required').max(100),
-  email:   z.string().email('Invalid email address'),
-  company: z.string().max(100).optional(),
+  name:    z.string().trim().min(1, 'Name is required').max(100),
+  email:   z.string().trim().email('Invalid email address'),
+  company: z.string().trim().max(100).optional().transform((value) => value || undefined),
 })
 
 export async function GET() {

@@ -349,8 +349,7 @@ In an earlier audit of the previous Mac, Copilot identified pre-existing modifie
 
 Those local changes may or may not have been committed and pushed later. **Their presence in the new Mac must be checked; do not assume they are included.**
 
-As of 1 December 2026, the current checkout at
-`/Users/mons/Desktop/Forma/Forma` has the following modified tracked files:
+As of 1 December 2026, the current checkout has the following modified tracked files:
 
 - `README.md`
 - `app/(dashboard)/clients/page.tsx`
